@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.pem
+*.key
+*.crt
+*.log
+.DS_Store
+.taste-skill/
+slides/dist/

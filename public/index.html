@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="免安裝、免登入的跨裝置網頁傳輸工具">
+  <title>隨傳 · 跨裝置網頁傳輸</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <rect x="3" y="13" width="10" height="16" rx="2.5"/>
+          <rect x="19" y="13" width="10" height="16" rx="2.5"/>
+          <path d="M8 10C10.5 4.5 21.5 4.5 24 10m0 0 1.2-4.3M24 10l-4.1-1.9"/>
+        </svg>
+        <span class="brand-name">隨傳</span>
+      </a>
+      <button type="button" class="btn ghost sm" id="btn-open-log">實驗紀錄</button>
+    </div>
+  </header>
+
+  <p id="env-note" class="env-note" hidden></p>
+
+  <main class="container">
+    <!-- 首頁 -->
+    <section id="view-home" class="view home" aria-labelledby="home-title">
+      <div class="title-row">
+        <h1 id="home-title">兩台裝置打開同一個網頁,就能互傳</h1>
+        <p class="title-sub">文字、網址、檔案都能傳,免安裝、免登入。一邊用 Wi-Fi、一邊用 4G/5G 也能連線;一個房間最多 <span id="max-members">6</span> 台裝置。</p>
+      </div>
+
+      <div class="start panel">
+        <div class="start-cell name-card">
+          <label class="cell-title" for="input-name">你的名字</label>
+          <input id="input-name" class="name-input" type="text" maxlength="20" autocomplete="nickname"
+                 autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="例如:小明"
+                 aria-describedby="name-help name-error">
+          <p id="name-error" class="form-error" role="alert" hidden></p>
+          <p id="name-help" class="cell-help">房間裡的其他人會看到這個名字,用來分辨訊息和檔案是誰傳的。名字只記在這台裝置上,不會寫進實驗紀錄。</p>
+        </div>
+
+        <div class="start-cell">
+          <h2 class="cell-title">建立房間</h2>
+          <p class="cell-text">產生配對碼和 QR Code,讓其他裝置加入。</p>
+          <button type="button" class="btn primary block cell-action" id="btn-create">建立房間</button>
+        </div>
+
+        <div class="start-cell">
+          <h2 class="cell-title">加入房間</h2>
+          <form id="form-join" class="join-form" autocomplete="off" novalidate>
+            <label class="sr-only" for="input-code">配對碼</label>
+            <input id="input-code" class="code-input" type="text" inputmode="text"
+                   autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"
+                   maxlength="9" placeholder="XXXX-XXXX" aria-describedby="join-error">
+            <button type="submit" class="btn secondary" id="btn-join">加入</button>
+          </form>
+          <p id="join-error" class="form-error" role="alert" hidden></p>
+          <p class="cell-help">也可以用手機相機直接掃描另一台裝置上的 QR Code。</p>
+        </div>
+      </div>
+
+      <details class="panel settings-card">
+        <summary>
+          <span class="settings-title">連線與實驗設定</span>
+          <span class="settings-summary" id="settings-summary"></span>
+          <i class="icon icon-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="settings-fields" data-settings></div>
+        <p class="cell-help">連線前先選好這台裝置目前的網路,每筆紀錄都會寫進 CSV。</p>
+      </details>
+    </section>
+
+    <!-- 房主:顯示配對碼 -->
+    <section id="view-host" class="view" hidden>
+      <article class="panel host-card" aria-labelledby="host-title">
+        <h2 class="host-title" id="host-title">在另一台裝置輸入配對碼</h2>
+        <div class="code-display" id="host-code-box">
+          <span id="host-code">----</span>
+        </div>
+        <p class="countdown" id="host-countdown" aria-live="polite"></p>
+        <figure class="host-qr">
+          <div class="qr-wrap" id="host-qr-wrap">
+            <img id="host-qr" alt="加入房間用的 QR Code" width="216" height="216">
+          </div>
+          <figcaption>或用手機相機掃描 QR Code</figcaption>
+        </figure>
+        <p id="host-lan-note" class="note host-note" hidden></p>
+        <div class="row gap host-actions">
+          <button type="button" class="btn secondary" id="btn-copy-link">複製連結</button>
+          <button type="button" class="btn secondary" id="btn-refresh-code">重新產生</button>
+          <button type="button" class="btn ghost" id="btn-cancel-host">取消</button>
+        </div>
+        <p class="cell-help host-help">有裝置要加入時,會先請你按「同意」才會開始連線。</p>
+      </article>
+    </section>
+
+    <!-- 加入者:等待房主同意 -->
+    <section id="view-wait" class="view" hidden>
+      <article class="panel wait-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 id="wait-title">等待對方同意</h2>
+        <p class="wait-text" id="wait-text"></p>
+        <button type="button" class="btn secondary" id="btn-cancel-join">取消</button>
+      </article>
+    </section>
+
+    <!-- 房間(連線中) -->
+    <section id="view-session" class="view session" hidden>
+      <article class="panel room-card">
+        <div class="room-head">
+          <div class="room-info">
+            <h2 class="room-title" id="room-title">房間</h2>
+            <p class="room-sub" id="room-sub"></p>
+          </div>
+          <div class="row gap room-actions">
+            <button type="button" class="btn secondary sm" id="btn-invite" hidden>邀請裝置</button>
+            <button type="button" class="btn ghost sm danger-text" id="btn-leave">離開房間</button>
+          </div>
+        </div>
+        <ul class="room-flags" id="room-flags"></ul>
+        <ul class="peer-list" id="peer-list" aria-live="polite"></ul>
+        <p class="peer-empty" id="peer-empty" hidden>房間裡目前只有你。</p>
+
+        <!-- 房間驗證碼:整個房間一組數字,每個人只要核對一次 -->
+        <div class="sas room-sas" id="room-sas" hidden>
+          <div class="sas-row">
+            <span class="sas-title">房間驗證碼</span>
+            <span class="sas-state" id="room-sas-state" hidden>已核對</span>
+          </div>
+          <p class="sas-code" id="room-sas-code">--- ---</p>
+          <p class="sas-help" id="room-sas-help"></p>
+          <div class="row gap sas-buttons" id="room-sas-ask" hidden>
+            <button type="button" class="btn primary sm" id="btn-room-sas-ok">大家都相同</button>
+            <button type="button" class="btn ghost sm danger-text" id="btn-room-sas-bad">有人不同</button>
+          </div>
+        </div>
+      </article>
+
+      <div class="session-main">
+        <div id="session-ended" class="banner" hidden>
+          <p id="session-ended-text" class="banner-title"></p>
+          <p id="session-ended-hint" class="banner-hint" hidden></p>
+          <button type="button" class="btn primary sm" id="btn-ended-home">回到首頁</button>
+        </div>
+
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+        <p id="messages-empty" class="empty">在下方輸入文字、貼上網址,或按迴紋針傳送檔案(也可以直接把檔案拖曳進來),會傳給房間裡的每一台裝置。</p>
+
+        <form id="composer" class="composer">
+          <button type="button" class="btn ghost icon-btn" id="btn-file" aria-label="傳送檔案"
+            title="傳送檔案(也可以把檔案拖曳到這個畫面)" disabled>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+          </button>
+          <input type="file" id="input-file" multiple hidden>
+          <label class="sr-only" for="input-text">要傳送的文字</label>
+          <textarea id="input-text" rows="1" placeholder="輸入文字或貼上網址…" disabled></textarea>
+          <button type="submit" class="btn primary" id="btn-send" disabled>傳送</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 實驗紀錄 -->
+    <section id="view-log" class="view log" hidden aria-labelledby="log-title">
+      <div class="log-head">
+        <button type="button" class="btn ghost sm back-btn" id="btn-close-log">
+          <i class="icon icon-back" aria-hidden="true"></i>返回
+        </button>
+        <h1 id="log-title">實驗紀錄</h1>
+        <div class="row gap log-actions">
+          <button type="button" class="btn ghost danger-text" id="btn-clear-log">清除紀錄</button>
+          <button type="button" class="btn primary" id="btn-export">匯出 CSV</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="log-summary"></div>
+
+      <section class="log-section" aria-labelledby="log-rows-title">
+        <h2 class="section-title" id="log-rows-title">每一筆紀錄</h2>
+        <div class="table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>時間</th><th>事件</th><th>對象</th><th>情境</th><th>連線方式</th><th>候選類型</th>
+                <th class="num">建立 (ms)</th><th class="num">中斷 (ms)</th><th class="num">RTT (ms)</th>
+                <th class="num">大小</th><th class="num">耗時 (ms)</th><th class="num">速度 (Mbps)</th><th>結果</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+          <p id="log-empty" class="empty table-empty" hidden>還沒有紀錄。建立一次連線後就會出現。</p>
+        </div>
+      </section>
+
+      <section class="log-section" aria-labelledby="log-settings-title">
+        <h2 class="section-title" id="log-settings-title">這台裝置的測試設定</h2>
+        <div class="panel">
+          <div class="settings-fields" data-settings></div>
+          <p class="cell-help">紀錄只存在這台裝置的瀏覽器裡,不會上傳到伺服器,也不包含傳送的內容。
+            兩台裝置要各自匯出,再用 session_id 對照。</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="dlg-join" class="dialog" aria-labelledby="dlg-join-title">
+    <h2 id="dlg-join-title">有裝置要求加入</h2>
+    <div class="dlg-device">
+      <p class="dlg-device-name" id="dlg-join-device"></p>
+      <p class="dlg-device-sub" id="dlg-join-sub" hidden></p>
+    </div>
+    <p class="cell-help">請確認這是你要連線的裝置。按下同意後才會開始建立連線。</p>
+    <div class="row gap end dlg-actions">
+      <button type="button" class="btn secondary" id="btn-reject">拒絕</button>
+      <button type="button" class="btn primary" id="btn-approve">同意</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-invite" class="dialog invite-dialog" aria-labelledby="dlg-invite-title">
+    <h2 id="dlg-invite-title">邀請裝置加入</h2>
+    <div class="invite-body">
+      <div class="code-display small-code" id="inv-code-box"><span id="inv-code">----</span></div>
+      <p class="countdown" id="inv-countdown" aria-live="polite"></p>
+      <div class="qr-wrap" id="inv-qr-wrap">
+        <img id="inv-qr" alt="加入房間用的 QR Code" width="200" height="200">
+      </div>
+      <p id="inv-lan-note" class="note" hidden></p>
+      <p class="cell-help" id="inv-full" hidden>房間已滿,無法再邀請。</p>
+    </div>
+    <div class="row gap end dlg-actions">
+      <button type="button" class="btn secondary" id="btn-inv-copy">複製連結</button>
+      <button type="button" class="btn secondary" id="btn-inv-refresh">重新產生</button>
+      <button type="button" class="btn primary" id="btn-inv-close">完成</button>
+    </div>
+  </dialog>
+
+  <!-- 房間成員列(由 main.js 複製使用) -->
+  <template id="tpl-peer">
+    <li class="peer">
+      <div class="peer-head">
+        <span class="peer-name"><span class="peer-name-text"></span><span class="tag tag-host" hidden>房主</span></span>
+        <span class="badge" data-kind="pending"><i aria-hidden="true"></i><span class="badge-label"></span></span>
+      </div>
+      <p class="peer-device" hidden></p>
+      <p class="peer-detail"></p>
+      <p class="peer-sec"></p>
+      <p class="peer-hint" hidden></p>
+      <div class="sas" hidden>
+        <div class="sas-row">
+          <span class="sas-title">安全驗證碼</span>
+          <span class="sas-code">--- ---</span>
+          <span class="sas-state" hidden>已核對</span>
+        </div>
+        <div class="sas-ask">
+          <p class="sas-help"></p>
+          <div class="row gap">
+            <button type="button" class="btn secondary sm sas-ok">兩邊相同</button>
+            <button type="button" class="btn ghost sm danger-text sas-bad">不同,中斷連線</button>
+          </div>
+        </div>
+      </div>
+      <div class="row gap peer-actions" hidden>
+        <button type="button" class="btn secondary sm peer-retry">重試</button>
+      </div>
+    </li>
+  </template>
+
+  <!-- 檔案訊息(由 main.js 複製使用) -->
+  <template id="tpl-file">
+    <li class="msg file">
+      <div class="file-card">
+        <div class="file-head">
+          <span class="file-ext" aria-hidden="true"></span>
+          <div class="file-info">
+            <p class="file-name"></p>
+            <p class="file-size"></p>
+          </div>
+        </div>
+        <img class="file-preview" alt="" hidden>
+        <ul class="ft-rows"></ul>
+        <div class="row gap file-ask" hidden>
+          <button type="button" class="btn secondary sm file-reject">拒絕</button>
+          <button type="button" class="btn primary sm file-accept">接受</button>
+        </div>
+        <a class="btn primary sm file-save" hidden>儲存檔案</a>
+      </div>
+      <div class="meta"><span class="file-from"></span></div>
+    </li>
+  </template>
+
+  <!-- 檔案的傳送對象(一列一台裝置) -->
+  <template id="tpl-ft-row">
+    <li class="ft-row">
+      <div class="ft-top">
+        <span class="ft-peer"></span>
+        <span class="ft-state"></span>
+      </div>
+      <progress class="ft-progress" max="100" value="0"></progress>
+      <div class="ft-bottom">
+        <span class="ft-stats"></span>
+        <button type="button" class="link-btn ft-cancel" hidden>取消</button>
+      </div>
+    </li>
+  </template>
+
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-box">
+      <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false">
+        <path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+      </svg>
+      <p>放開以傳送給房間裡的所有裝置</p>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

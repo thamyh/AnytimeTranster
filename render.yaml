@@ -1,0 +1,23 @@
+# Render Blueprint:在 Render 選 New → Blueprint,指向這個 repo 即可建立服務。
+# 標示 sync: false 的變數(TURN 帳密)會在建立時要求你在網頁上填入,不會寫進 repo。
+services:
+  - type: web
+    name: suichuan
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: FORCE_HTTPS
+        value: "true"
+      - key: TURN_URLS
+        sync: false
+      - key: TURN_SECRET
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false

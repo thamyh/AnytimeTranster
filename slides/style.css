@@ -1,0 +1,839 @@
+/* 隨傳 · 簡報樣式
+   與網頁本體同一套:無彩色底、狀態色只用在狀態上、Geist + 系統中文字型。
+   字型放在 public/fonts,教室沒有網路也能正常顯示。 */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ground: #f8f8f8;
+  --surface: #ffffff;
+  --sunken: #efefef;
+  --ink: #0a0a0a;
+  --ink-2: #141414;
+  --muted: #5c5c5c;
+  --faint: #8a8a8a;
+  --border: #e3e3e3;
+  --border-strong: #cfcfcf;
+  --pos: #247b50;
+  --pos-bg: #dcfae5;
+  --pos-ink: #04250e;
+  --warn: #92400e;
+  --warn-bg: #fffbeb;
+  --warn-line: #fde68a;
+  --neg: #c4242a;
+  --data: #1d5fbf;
+  --sans: "Geist", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", monospace;
+  --r: 8px;
+
+  --slidev-theme-primary: #0a0a0a;
+}
+
+/* ---------- 版面基礎 ---------- */
+
+.slidev-layout {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  padding: 40px 56px 44px;
+}
+
+/* 標題不在詞中間斷行;內文照一般中文規則換行 */
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.slidev-layout h1 {
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 22px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.slidev-layout h1 + p {
+  margin-top: -10px;
+  opacity: 1;
+}
+
+.slidev-layout h2 {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.slidev-layout h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.slidev-layout p,
+.slidev-layout li {
+  color: var(--ink-2);
+}
+
+.slidev-layout p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+
+.slidev-layout ul,
+.slidev-layout ol {
+  margin: 0;
+  padding-left: 1.15em;
+}
+.slidev-layout ul { list-style: disc; }
+.slidev-layout ol { list-style: decimal; }
+
+.slidev-layout li {
+  margin: 0 0 7px;
+  line-height: 1.5;
+}
+
+.slidev-layout li::marker {
+  color: var(--faint);
+}
+
+.slidev-layout strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.slidev-layout code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--sunken);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+
+.slidev-layout .lede {
+  font-size: 18px;
+  color: var(--muted) !important;
+  margin: 0 0 22px;
+  max-width: 46em;
+}
+
+.slidev-layout .muted { color: var(--muted) !important; }
+.slidev-layout .small { font-size: 14px; }
+.slidev-layout .tiny { font-size: 12.5px; line-height: 1.5; }
+.slidev-layout .mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- 版面格 ---------- */
+
+.cols {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+.cols-2 { grid-template-columns: 1fr 1fr; }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-wide-l { grid-template-columns: 1.35fr 1fr; }
+.cols-wide-r { grid-template-columns: 1fr 1.35fr; }
+.cols-shot { grid-template-columns: 1fr auto; }
+.center-y { align-items: center; }
+
+/* ---------- 面板、清單 ---------- */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+}
+
+.panel.sunken {
+  background: var(--sunken);
+  border-color: transparent;
+}
+
+.panel.ink {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.panel.ink p,
+.panel.ink li,
+.panel.ink h2,
+.panel.ink h3,
+.panel.ink strong { color: #fff; }
+.panel.ink .muted { color: #b5b5b5 !important; }
+
+/* 一組並排、共用外框的格子(像網頁裡的統計格) */
+.ledger {
+  display: grid;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.ledger > * {
+  padding: 18px 20px;
+  border-left: 1px solid var(--border);
+}
+.ledger > *:first-child { border-left: 0; }
+.ledger.rows > * {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+.ledger.rows > *:first-child { border-top: 0; }
+
+/* 編號步驟 */
+.slidev-layout .steps {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0;
+  counter-reset: step;
+}
+.slidev-layout .steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 0 40px;
+  margin: 0 0 13px;
+  min-height: 26px;
+}
+.slidev-layout .steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.slidev-layout .steps li.is-gate::before {
+  background: var(--pos);
+}
+
+/* ---------- 大數字 ---------- */
+
+.slidev-layout .figure {
+  font-size: 54px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin: 6px 0 8px;
+}
+.slidev-layout .figure.md { font-size: 40px; }
+.slidev-layout .figure.sm { font-size: 30px; letter-spacing: -0.02em; }
+.slidev-layout .figure .unit {
+  font-size: 0.45em;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-left: 4px;
+  color: var(--muted);
+}
+.slidev-layout .label {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---------- 狀態標籤 ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pill.pos { background: var(--pos-bg); color: var(--pos-ink); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn-line); }
+.pill.neg { background: #fdecec; color: var(--neg); }
+.pill.idle { background: var(--sunken); color: var(--muted); }
+.pill.plain::before { display: none; }
+
+.slidev-layout .t-pos { color: var(--pos) !important; }
+.slidev-layout .t-warn { color: var(--warn) !important; }
+.slidev-layout .t-neg { color: var(--neg) !important; }
+.slidev-layout .t-data { color: var(--data) !important; }
+
+/* 「假設」與「開發時的觀察」標示,避免被當成實驗結果 */
+.flag {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 4px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn-line);
+  vertical-align: 3px;
+  margin-left: 10px;
+}
+.flag.neutral {
+  background: var(--sunken);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+/* ---------- 表格 ---------- */
+
+.slidev-layout table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.slidev-layout thead th {
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13.5px;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.slidev-layout tbody td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--ink-2);
+}
+.slidev-layout tbody tr:first-child td { border-top: 0; }
+.slidev-layout td:first-child { font-weight: 600; color: var(--ink); }
+.slidev-layout td.r,
+.slidev-layout th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.slidev-layout tr.self td { background: #fcfcfc; }
+
+/* ---------- 截圖 ---------- */
+
+.shot {
+  display: block;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.18);
+  background: var(--surface);
+}
+
+/* 手機截圖:細邊框,像放在桌上的手機 */
+.phone {
+  display: block;
+  border-radius: 22px;
+  border: 6px solid #141414;
+  background: #141414;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.phone img {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+}
+
+.slidev-layout .caption {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 8px 0 0;
+  line-height: 1.45;
+}
+
+/* ---------- 封面 ---------- */
+
+.cover-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 238px;
+  gap: 40px;
+  align-items: center;
+}
+.cover-title {
+  font-size: 96px !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 0 18px !important;
+}
+.slidev-layout .cover-sub {
+  font-size: 23px;
+  line-height: 1.45;
+  font-weight: 600;
+  margin: 0 0 26px;
+  color: var(--ink);
+}
+.slidev-layout .cover-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0;
+}
+.cover-meta dt { color: var(--muted); }
+.cover-meta dd { margin: 0; color: var(--ink); font-weight: 500; }
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 40px;
+}
+.mark img { width: 30px; height: 30px; }
+
+/* ---------- 頁尾 ---------- */
+
+.deck-foot {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--faint);
+  font-family: var(--sans);
+  pointer-events: none;
+}
+
+/* ---------- Mermaid ---------- */
+
+.mermaid-wrap .mermaid {
+  display: flex;
+  justify-content: center;
+}
+.mermaid-wrap svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- 架構圖:兩台裝置之間的三條路徑 ---------- */
+
+.lanes {
+  display: grid;
+  grid-template-columns: 92px 1fr 92px 300px;
+  grid-template-rows: repeat(3, 108px);
+  column-gap: 0;
+}
+.lanes .dev {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  font-weight: 700;
+  font-size: 15px;
+  margin: 10px 0;
+  position: relative;
+  z-index: 1;
+}
+.ic-phone {
+  width: 22px;
+  height: 38px;
+  border: 2.5px solid var(--ink);
+  border-radius: 5px;
+  position: relative;
+}
+.ic-phone::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 6px;
+  height: 2px;
+  margin-left: -3px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+.ic-laptop {
+  width: 40px;
+  height: 27px;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  margin-bottom: 4px;
+}
+.ic-laptop::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  right: -9px;
+  bottom: -7px;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 0 0 3px 3px;
+}
+.lanes .lane {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.lanes .lane::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+}
+.lanes .lane.sig::before { border-top: 2px solid var(--border-strong); }
+.lanes .lane.p2p::before { border-top: 5px solid var(--ink); margin-top: -2px; }
+.lanes .lane.relay::before { border-top: 2px dashed #c98a3a; }
+.lanes .node {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  padding: 7px 14px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+}
+.lanes .node small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lanes .node.ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+.lanes .node.ink small { color: #bdbdbd; }
+.lanes .node.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+.lanes .node.warn small { color: var(--warn); }
+.lanes .desc {
+  grid-column: 4;
+  align-self: center;
+  padding-left: 24px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* 配對頁的兩張截圖:手機上的配對碼、房主畫面上的同意視窗 */
+.pair-shots {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.pair-shots figure { margin: 0; }
+
+/* 結論頁:三欄共用外框,最後一欄是黑底的「下一步」 */
+.wrapup {
+  grid-template-columns: 1fr 1fr 1fr;
+  min-height: 360px;
+}
+.wrapup > div { padding: 22px 24px; }
+.wrapup h2 { margin-bottom: 14px; }
+.wrapup li { font-size: 16px; margin-bottom: 10px; }
+.wrapup .is-next { background: var(--ink); }
+.wrapup .is-next h2,
+.wrapup .is-next li { color: #fff; }
+.wrapup .is-next li::marker { color: #9a9a9a; }
+.wrapup .is-next code { background: #2a2a2a; color: #fff; }
+
+/* ---------- 精簡版用的元件 ---------- */
+
+/* 三個大字並排 */
+.big3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.big3 > div {
+  padding: 34px 28px 30px;
+  border-left: 1px solid var(--border);
+}
+.big3 > div:first-child { border-left: 0; }
+.slidev-layout .big3 .word {
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0 0 12px;
+  word-break: keep-all;
+}
+.slidev-layout .big3 .muted {
+  font-size: 17px;
+  margin: 0;
+}
+
+.questions { margin-top: 22px; padding: 16px 22px; }
+.slidev-layout .questions p:last-child { font-size: 19px; margin: 2px 0 0; color: var(--ink); }
+
+/* 架構圖的精簡版:沒有右邊的說明欄 */
+.lanes.simple {
+  grid-template-columns: 120px 1fr 120px;
+  grid-template-rows: repeat(3, 118px);
+  margin-top: 6px;
+}
+.lanes.simple .node { font-size: 18px; padding: 10px 20px; }
+.lanes.simple .node small { font-size: 13.5px; }
+.lanes.simple .dev { font-size: 17px; }
+
+/* 三步驟截圖 */
+.flow3 {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+.flow3 figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.flow3 figcaption {
+  margin-top: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flow3 figcaption b {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+
+/* 四種網路情境 */
+.scenarios > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 26px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.scenarios .pill { font-size: 15px; padding: 4px 14px; }
+
+/* 精簡版:把版面撐滿,字放大 */
+.big3 > div {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 30px 32px;
+}
+.big3.tall > div { min-height: 330px; }
+.slidev-layout .big3 .word { font-size: 50px; margin-bottom: 16px; }
+.slidev-layout .big3 .muted { font-size: 19px; line-height: 1.55; }
+.questions { margin-top: 24px; padding: 20px 26px; }
+.slidev-layout .questions p:last-child { font-size: 21px; }
+
+.flow3 { align-items: end; margin-top: 14px; }
+
+.wrap2 .panel {
+  min-height: 330px;
+  padding: 30px 34px;
+}
+.wrap2 h2 { font-size: 24px; margin-bottom: 18px; }
+.slidev-layout .wrap2 li { font-size: 28px; margin-bottom: 18px; }
+
+/* ---------- 實測結果:大數字、分段長條、橫條圖 ---------- */
+/* 路徑類型的顏色:同一個藍,經過的 NAT 越多越深(已用 dataviz 驗證工具檢查 --ordinal) */
+.s1 { background: #84b9f3; }
+.s2 { background: #2370cd; }
+.s3 { background: #0f4a96; }
+
+.hero-row {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin: 18px 0 34px;
+}
+.slidev-layout .figure.hero {
+  font-size: 96px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: normal;
+  margin: 0;
+}
+.slidev-layout .hero-label {
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0;
+}
+
+.segbar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+.segbar span {
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+.segbar .s1 { color: #0b0b0b; }
+
+.legend {
+  display: flex;
+  gap: 28px;
+  margin-top: 14px;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.slidev-layout .source {
+  position: absolute;
+  left: 56px;
+  bottom: 40px;
+  font-size: 12.5px;
+  color: var(--faint);
+  margin: 0;
+}
+
+.charts { gap: 40px; margin-top: 10px; }
+.hbar { margin: 0; }
+.hbar figcaption {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.hbar .row {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.hbar .name { font-size: 15px; color: var(--ink-2); }
+.hbar .track { display: block; }
+/* 長條的百分比以 .area 為準,右邊留 72px 給數值 */
+.hbar .area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 72px);
+  height: 24px;
+}
+.hbar .area i {
+  display: block;
+  flex-shrink: 0;
+  height: 24px;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+}
+.hbar .area b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.hero-center {
+  height: 72%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.hero-center .figure.hero { font-size: 120px; }
+
+/* 實測頁:放大、往下撐開 */
+.hero-row { margin: 44px 0 64px; }
+.slidev-layout .hero-row .figure.hero { font-size: 120px; }
+.segbar { height: 28px; }
+.legend { margin-top: 18px; font-size: 18px; }
+
+.charts { margin-top: 44px; }
+.hbar figcaption { font-size: 17px; margin-bottom: 26px; }
+.hbar .row { margin-bottom: 40px; grid-template-columns: 130px 1fr; }
+.hbar .name { font-size: 17px; }
+.hbar .area { height: 32px; }
+.hbar .area i { height: 32px; }
+.hbar .area b { font-size: 19px; }
+
+/* ---------- 中間版本:每頁多一句說明 ---------- */
+.hero-row.compact { margin: 18px 0 34px; }
+.slidev-layout .hero-row.compact .figure.hero { font-size: 100px; }
+.legend em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--faint);
+  margin-left: 2px;
+}
+.takeaway { margin-top: 28px; padding: 16px 22px; }
+.slidev-layout .takeaway p { margin: 0; font-size: 19px; color: var(--ink); }
+
+.slidev-layout .source-inline { font-size: 14px; color: var(--faint); margin: 6px 0 0; }
+
+.slidev-layout table.compare { font-size: 19px; }
+.slidev-layout table.compare td,
+.slidev-layout table.compare th { padding: 20px 20px; }
+.slidev-layout table.compare td:first-child { width: 20%; }
+
+.slidev-layout .wrap2.mid li { font-size: 21px; margin-bottom: 18px; }
+
+/* 研究問題頁:問句比 big3 的單字長,字級小一點 */
+.slidev-layout .big3.rq .word { font-size: 34px; }
+.slidev-layout .big3.rq .label { margin: 0 0 10px; }
