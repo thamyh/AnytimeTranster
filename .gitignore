@@ -6,4 +6,4 @@ node_modules/
 *.log
 .DS_Store
 .taste-skill/
-slides/dist/
+slides/
